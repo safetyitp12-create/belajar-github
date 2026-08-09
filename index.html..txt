@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Inspeksi & Ceklist Peralatan K3</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #4c8c4a;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --border: #dddddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], input[type="datetime-local"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-baik { background-color: #2e7d32; }
+        .status-perbaikan { background-color: #f57c00; }
+        .status-rusak { background-color: #c62828; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-print {
+            background-color: #0277bd;
+            margin-top: 5px;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white;
+                padding: 0;
+            }
+            .card {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>FORM INSPEKSI CEKLIST K3</h2>
+        <p>Sistem Pemantauan Keselamatan dan Kesehatan Kerja</p>
+    </header>
+
+    <div class="card">
+        <form id="k3Form">
+            <!-- Data Inspektor & Waktu -->
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="username">Nama Inspektor / User:</label>
+                    <input type="text" id="username" placeholder="Masukkan nama Anda..." required>
+                </div>
+                <div class="form-group">
+                    <label for="datetime">Tanggal & Waktu Inspeksi:</label>
+                    <input type="datetime-local" id="datetime" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="area">Lokasi / Area Kerja:</label>
+                <input type="text" id="area" placeholder="Contoh: Bengkel Produksi / Lini 1" required>
+            </div>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+
+            <h3>Daftar Peralatan K3</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Nama Alat K3</th>
+                        <th style="width: 30%;">Status Kondisi</th>
+                        <th style="width: 35%;">Catatan / Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody id="equipmentTable">
+                    <!-- Item Peralatan K3 -->
+                    <tr>
+                        <td><strong>Helm Keselamatan (Safety Helmet)</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rompi Reflektif (Safety Vest)</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sepatu Safety (Safety Shoes)</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                    <tr>
+                        <td><strong>APAR (Alat Pemadam Api Ringan)</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kotak P3K (First Aid Kit)</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Eye Wash Station</strong></td>
+                        <td>
+                            <select class="status-select">
+                                <option value="Baik">Baik / Layak</option>
+                                <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                                <option value="Rusak / Hilang">Rusak / Hilang</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="note-input" placeholder="Catatan..."></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="no-print" style="margin-top: 20px;">
+                <button type="button" class="btn" onclick="simpanLaporan()">Simpan Hasil Inspeksi</button>
+                <button type="button" class="btn btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Riwayat Inspeksi -->
+    <div class="card history-section no-print">
+        <h3>Riwayat Inspeksi Tersimpan</h3>
+        <div id="historyList" style="margin-top: 15px;">
+            <p>Belum ada riwayat tersimpan.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set Tanggal & Waktu Otomatis ke Saat Ini
+    document.addEventListener("DOMContentLoaded", function() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('datetime').value = now.toISOString().slice(0,16);
+        tampilkanRiwayat();
+    });
+
+    // Fungsi Simpan Laporan ke LocalStorage
+    function simpanLaporan() {
+        const username = document.getElementById('username').value;
+        const datetime = document.getElementById('datetime').value;
+        const area = document.getElementById('area').value;
+
+        if (!username || !area) {
+            alert('Mohon lengkapi Nama Inspektor dan Area Kerja!');
+            return;
+        }
+
+        const rows = document.querySelectorAll('#equipmentTable tr');
+        let details = [];
+
+        rows.forEach(row => {
+            const itemName = row.cells[0].innerText;
+            const status = row.querySelector('.status-select').value;
+            const note = row.querySelector('.note-input').value;
+
+            details.push({ itemName, status, note });
+        });
+
+        const dataInspeksi = {
+            id: Date.now(),
+            username,
+            datetime,
+            area,
+            details
+        };
+
+        let currentHistory = JSON.parse(localStorage.getItem('k3History')) || [];
+        currentHistory.unshift(dataInspeksi);
+        localStorage.setItem('k3History', JSON.stringify(currentHistory));
+
+        alert('Laporan Inspeksi Berhasil Disimpan!');
+        tampilkanRiwayat();
+    }
+
+    // Fungsi Menampilkan Riwayat
+    function tampilkanRiwayat() {
+        const historyList = document.getElementById('historyList');
+        let currentHistory = JSON.parse(localStorage.getItem('k3History')) || [];
+
+        if (currentHistory.length === 0) {
+            historyList.innerHTML = '<p>Belum ada riwayat tersimpan.</p>';
+            return;
+        }
+
+        let html = '';
+        currentHistory.forEach((item, index) => {
+            const formattedDate = new Date(item.datetime).toLocaleString('id-ID');
+            html += `
+                <div style="border-bottom: 1px solid #ccc; padding: 10px 0;">
+                    <strong>Laporan #${currentHistory.length - index}</strong> - ${formattedDate}<br>
+                    <small>Inspektor: <b>${item.username}</b> | Area: <b>${item.area}</b></small>
+                </div>
+            `;
+        });
+
+        historyList.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
